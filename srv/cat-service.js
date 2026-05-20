@@ -1,18 +1,36 @@
-const cds = require('@sap/cds')
+const cds = require('@sap/cds');
 
 class CatalogService extends cds.ApplicationService {
+
     init() {
-        const {Books} = this.entities;
+        const { Books } = this.entities;
+
         this.after('READ', Books, this.grantDiscount);
+
+        this.on('submitOrder', this.reduceStock);
+
         return super.init();
     }
 
-    grantDiscount(books){
-        for (let book of books) {
-            if(book.stock > 200){
-                book.title += ' -- 11% discount';
-            }
+
+    grantDiscount(results) {
+        for (let b of results) {
+            if (b.stock > 200) { b.title += ' -- 11% Discount!'; }
         }
+    }
+
+
+    reduceStock(req) {
+        const { Books } = this.entities;
+        const { book, quantity } = req.data;
+
+        if (quantity < 1) {
+            return req.error('The quantity must be at least 1.');
+        }
+
+        let stock = 10;
+
+        return { stock };
     }
 
 }
