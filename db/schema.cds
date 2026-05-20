@@ -27,7 +27,7 @@ type Price {
 }
 
 
-entity Authors : cuid{
+entity Authors : cuid, managed{
         name        : String(100);
         dateOfBirth : Date;
         dateOfDeath : Date;
@@ -39,3 +39,10 @@ entity Authors : cuid{
 entity Epoch: CodeList{
     key ID : String(10);
 }
+annotate Books with {
+    modifiedAt @odata.etag;
+};
+
+annotate Authors with {
+    modifiedAt @odata.etag;
+};
