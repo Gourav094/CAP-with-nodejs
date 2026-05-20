@@ -20,7 +20,7 @@ class CatalogService extends cds.ApplicationService {
     }
 
 
-    reduceStock(req) {
+    async reduceStock(req) {
         const { Books } = this.entities;
         const { book, quantity } = req.data;
 
@@ -28,9 +28,19 @@ class CatalogService extends cds.ApplicationService {
             return req.error('The quantity must be at least 1.');
         }
 
-        let stock = 10;
+        const b = await SELECT.one.from(Books).where({ ID: book }).columns(b => { b.stock });
 
-        return { stock };
+        if (!b) {
+            return req.error(`Book with ID ${book} does not exist.`);
+        }
+
+        let { stock } = b;
+        if (quantity > stock) {
+            return req.error(`${quantity} exceeds stock ${stock} for book with ID ${book}.`);
+        }
+
+        await UPDATE(Books).where({ ID: book }).with({ stock: { '-=': quantity } });
+        return { stock: stock - quantity };
     }
 
 }
