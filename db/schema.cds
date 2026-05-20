@@ -3,11 +3,11 @@ using {cuid, managed, sap.common.CodeList, Currency, Country} from '@sap/cds/com
 
 entity Books : cuid, managed{
     key ID          : UUID;
-        title       : localized String(255);
+        title       : localized String(255) @mandatory;
         author      : Association to Authors;
         genre       : Genre;
         publCountry : Country;
-        stock       : NoOfBooks;
+        stock       : NoOfBooks default 0;
         price       : Price;
         isHardcover : Boolean;
 }
