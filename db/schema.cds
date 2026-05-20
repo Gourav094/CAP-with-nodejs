@@ -1,12 +1,12 @@
 namespace com.sap.learning;
-using {cuid, managed} from '@sap/cds/common';
+using {cuid, managed, sap.common.CodeList, Currency, Country} from '@sap/cds/common';
 
 entity Books : cuid, managed{
     key ID          : UUID;
-        title       : String(255);
+        title       : localized String(255);
         author      : Association to Authors;
         genre       : Genre;
-        publCountry : String(3);
+        publCountry : Country;
         stock       : NoOfBooks;
         price       : Price;
         isHardcover : Boolean;
@@ -23,7 +23,7 @@ type NoOfBooks : Integer;
 
 type Price {
     amount   : Decimal;
-    currency : String(3);
+    currency : Currency;
 }
 
 
@@ -31,6 +31,11 @@ entity Authors : cuid{
         name        : String(100);
         dateOfBirth : Date;
         dateOfDeath : Date;
+        epoch       : Association to Epoch;
         books       : Association to many Books
                           on books.author = $self;
+}
+
+entity Epoch: CodeList{
+    key ID : String(10);
 }
